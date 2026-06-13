@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>肉鴿卡牌 · 隊伍挑戰</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 開場：從角色池選 3 人 -->
+    <section class="screen" data-screen="select">
+      <h1>組成初始隊伍</h1>
+      <p class="hint">從 6 位角色中選擇 3 人出發。事件中從全角色池隨機二選一招募（可重複類型），隊伍最多 5 人，滿員可替換隊友。</p>
+      <p class="select-progress">已選擇 <strong id="selectCount">0</strong> / 3</p>
+      <div id="starterList" class="character-grid"></div>
+      <button type="button" id="btnConfirmParty" class="btn-confirm-party" disabled>出發戰鬥</button>
+    </section>
+
+    <!-- 村莊（戰後整備） -->
+    <section class="screen hidden" data-screen="village">
+      <h1>村莊</h1>
+      <p class="hint">強化卡片與招募只能擇一，確認後將直接進入第 <strong id="villageNextFloor">1</strong> 層戰鬥。進入村莊時全隊生命回滿。</p>
+      <div class="run-stats">
+        <span>已完成 <strong id="villageFloor">0</strong> 層</span>
+        <span>隊伍生命 <strong id="villageHp">0 / 0</strong></span>
+        <span>人數 <strong id="villagePartyCount">1 / 5</strong></span>
+      </div>
+      <h2>隊伍</h2>
+      <div id="villageParty" class="party-roster"></div>
+      <div class="village-actions">
+        <button type="button" id="btnVillageUpgrade">強化卡片（三選一）</button>
+        <button type="button" id="btnVillageRecruit" class="btn-secondary">招募</button>
+      </div>
+      <pre id="villageLog" class="log-panel"></pre>
+    </section>
+
+    <!-- 事件：招募或隊滿休整 -->
+    <section class="screen hidden" data-screen="event">
+      <h1 id="eventTitle">事件</h1>
+      <p id="eventBody" class="hint"></p>
+      <div id="eventActions" class="character-grid"></div>
+    </section>
+
+    <!-- 戰鬥 -->
+    <section class="screen hidden" data-screen="battle">
+      <div class="battle-layout">
+        <svg id="targetArrowLayer" class="target-arrow-layer hidden" aria-hidden="true">
+          <defs>
+            <marker id="targetArrowHead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+              <polygon points="0 0, 10 3.5, 0 7" fill="#7eb6ff"></polygon>
+            </marker>
+          </defs>
+          <line id="targetArrowLine" x1="0" y1="0" x2="0" y2="0"
+            stroke="#7eb6ff" stroke-width="3" stroke-linecap="round"
+            marker-end="url(#targetArrowHead)"></line>
+        </svg>
+
+        <!-- 上方：敵人 -->
+        <header class="battle-top enemy-area">
+          <div class="battle-row">
+            <h2>敵人</h2>
+            <div class="battle-mini-stats">
+              <span>層數 <strong id="battleFloor">-</strong></span>
+            </div>
+          </div>
+          <div id="enemyList" class="enemy-list"></div>
+        </header>
+
+        <!-- 中間：我方 -->
+        <main class="battle-mid">
+          <section class="player-area">
+            <div class="battle-row">
+              <h2>我方隊伍</h2>
+              <div class="battle-mini-stats">
+                <span>總 HP <strong id="partyHp">0</strong></span>
+                <span>能量 <strong id="playerEnergy">3 / 3</strong></span>
+                <span>抽牌 <strong id="drawPileCount">0</strong></span>
+                <span>棄牌 <strong id="discardPileCount">0</strong></span>
+              </div>
+            </div>
+
+            <div id="battleParty" class="party-roster compact"></div>
+          </section>
+
+          <pre id="log" class="log-panel battle-log"></pre>
+        </main>
+
+        <!-- 下方：卡牌 -->
+        <footer class="battle-bottom">
+          <div id="targetingBanner" class="targeting-banner hidden">
+            <span id="targetingText">按住卡牌，以箭頭指向目標後放開</span>
+            <button type="button" id="btnCancelTarget" class="btn-secondary">取消</button>
+          </div>
+          <div class="battle-handbar">
+            <div class="battle-handbar-left">
+              <strong>手牌</strong>
+              <span class="muted">（<span id="handCount">0</span>）</span>
+            </div>
+            <div class="battle-handbar-right">
+              <button type="button" id="endTurnBtn">結束回合</button>
+            </div>
+          </div>
+          <div id="hand" class="hand-scroll"></div>
+        </footer>
+      </div>
+    </section>
+
+    <section class="screen hidden" data-screen="victory">
+      <h1>通關！</h1>
+      <p>你帶領隊伍完成了 8 層挑戰。</p>
+      <button type="button" id="btnRestartVictory">再來一局</button>
+    </section>
+
+    <section class="screen hidden" data-screen="gameover">
+      <h1>本局結束</h1>
+      <p>隊伍全滅，肉鴿 run 結束。</p>
+      <button type="button" id="btnRestartGameover">重新選角</button>
+    </section>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
